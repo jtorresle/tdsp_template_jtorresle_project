@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 import matplotlib
 
@@ -27,14 +27,14 @@ TARGET_ORDER = ["No", "Yes"]
 NUMERIC_COLUMNS = ["tenure", "MonthlyCharges", "TotalCharges"]
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, default=DEFAULT_INPUT, help="CSV limpio de entrada.")
     parser.add_argument("--quality-report", type=Path, default=DEFAULT_QUALITY)
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT)
     parser.add_argument("--figures-dir", type=Path, default=DEFAULT_FIGURES)
     parser.add_argument("--metrics", type=Path, default=DEFAULT_METRICS)
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def markdown_table(headers: list[str], rows: list[list[Any]]) -> str:
@@ -135,8 +135,8 @@ def save_category_churn_plot(
     plt.close(fig)
 
 
-def main() -> None:
-    args = parse_args()
+def main(argv: Sequence[str] | None = None) -> None:
+    args = parse_args(argv)
     if not args.input.is_file():
         raise FileNotFoundError(
             f"No existe {args.input}. Ejecuta primero scripts/preprocessing/main.py."
@@ -337,6 +337,8 @@ python scripts/eda/main.py
 ```
 
 `--login` solo es necesario si Kaggle requiere autenticación; puede omitirse cuando las credenciales ya están configuradas.
+
+Para seguir el flujo celda por celda, también están disponibles `scripts/preprocessing/preprocessing.ipynb` y `scripts/eda/eda.ipynb`.
 
 Las figuras se escriben en `docs/data/figures/`; las tablas y métricas generadas se calculan a partir de `data/processed/telco_customer_churn.csv`.
 """

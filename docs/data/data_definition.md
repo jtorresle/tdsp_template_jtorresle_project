@@ -4,15 +4,17 @@
 
 El proyecto utiliza el conjunto [Telco Customer Churn publicado en Kaggle](https://www.kaggle.com/datasets/blastchar/telco-customer-churn), atribuido en la ficha de la fuente a IBM Sample Data Sets. Cada fila representa un cliente de una compañía de telecomunicaciones de muestra; la variable `Churn` marca a los clientes que dejaron el servicio en el último mes según la descripción del conjunto.
 
-La implementación de la descarga está en `scripts/data_acquisition/main.py` y usa KaggleHub para recuperar la versión 1 del conjunto. El notebook [`project_charter.ipynb`](../business_understanding/project_charter.ipynb) instala la dependencia, permite configurar la autenticación y llama a esa implementación; no mantiene una copia del código de descarga. La descarga puede requerir una cuenta Kaggle y aceptar las condiciones de uso. Las credenciales se configuran localmente y no se almacenan en el repositorio.
+La implementación de la descarga está en `scripts/data_acquisition/main.py` y usa KaggleHub para recuperar la versión 1 del conjunto. El notebook [`project_charter.ipynb`](../../scripts/data_acquisition/project_charter.ipynb) instala la dependencia, permite configurar la autenticación y llama a esa implementación; no mantiene una copia del código de descarga. La descarga puede requerir una cuenta Kaggle y aceptar las condiciones de uso. Las credenciales se configuran localmente y no se almacenan en el repositorio.
 
 ## Scripts de carga, preparación y análisis
 
 | Etapa | Script o recurso | Ejecución | Resultado |
 | --- | --- | --- | --- |
-| Descarga | `scripts/data_acquisition/main.py` | `python scripts/data_acquisition/main.py` (añadir `--login` si se requiere autenticar) | CSV original en `data/raw/` |
-| Preprocesamiento | `scripts/preprocessing/main.py` | `python scripts/preprocessing/main.py` | CSV limpio, particiones y reporte de calidad en `data/processed/` |
-| Análisis exploratorio | `scripts/eda/main.py` | `python scripts/eda/main.py` | Reporte en `docs/data/data_summary.md`, gráficos en `docs/data/figures/` y métricas en `data/processed/` |
+| Descarga | `scripts/data_acquisition/main.py`, [`project_charter.ipynb`](../../scripts/data_acquisition/project_charter.ipynb) | `python scripts/data_acquisition/main.py` (añadir `--login` si se requiere autenticar) o ejecutar el notebook | CSV original en `data/raw/` |
+| Preprocesamiento | `scripts/preprocessing/main.py`, [`preprocessing.ipynb`](../../scripts/preprocessing/preprocessing.ipynb) | `python scripts/preprocessing/main.py` o ejecutar el notebook celda por celda | CSV limpio, particiones y reporte de calidad en `data/processed/` |
+| Análisis exploratorio | `scripts/eda/main.py`, [`eda.ipynb`](../../scripts/eda/eda.ipynb) | `python scripts/eda/main.py` o ejecutar el notebook celda por celda | Reporte en `docs/data/data_summary.md`, gráficos en `docs/data/figures/` y métricas en `data/processed/` |
+
+Los notebooks están organizados por etapas y reutilizan las funciones de los scripts Python; los scripts también se pueden ejecutar de forma directa desde terminal.
 
 Las dependencias de análisis (`pandas`, `matplotlib` y `numpy`) se declaran en `pyproject.toml`. KaggleHub se incluye en la opción `download`; se puede instalar con `python -m pip install -e ".[download]"`. El notebook instala KaggleHub e ipywidgets en el kernel activo.
 

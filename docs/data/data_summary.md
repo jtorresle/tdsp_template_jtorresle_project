@@ -92,4 +92,6 @@ python scripts/eda/main.py
 
 `--login` solo es necesario si Kaggle requiere autenticación; puede omitirse cuando las credenciales ya están configuradas.
 
+Para seguir el flujo celda por celda, también están disponibles `scripts/preprocessing/preprocessing.ipynb` y `scripts/eda/eda.ipynb`.
+
 Las figuras se escriben en `docs/data/figures/`; las tablas y métricas generadas se calculan a partir de `data/processed/telco_customer_churn.csv`.

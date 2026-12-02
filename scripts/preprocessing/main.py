@@ -6,7 +6,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 import numpy as np
 import pandas as pd
@@ -214,32 +214,32 @@ def prepare_data(input_path: Path) -> tuple[pd.DataFrame, dict[str, Any]]:
     return frame, quality
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", type=Path, default=DEFAULT_INPUT, help="Ruta al CSV original.")
-    parser.add_argument(
-        "--output-dir",
-        type=Path,
-        default=DEFAULT_OUTPUT_DIR,
-        help="Carpeta donde se escribirán el conjunto limpio y las particiones.",
-    )
-    return parser.parse_args()
+def save_outputs(
+    cleaned: pd.DataFrame,
+    train: pd.DataFrame,
+    test: pd.DataFrame,
+    quality: dict[str, Any],
+    output_dir: Path = DEFAULT_OUTPUT_DIR,
+    test_size: float = TEST_SIZE,
+    random_state: int = RANDOM_STATE,
+) -> dict[str, Path]:
+    """Persist processed tables and the reproducibility/quality report."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    paths = {
+        "cleaned": output_dir / "telco_customer_churn.csv",
+        "train": output_dir / "train.csv",
+        "test": output_dir / "test.csv",
+        "quality": output_dir / "quality_report.json",
+    }
+    cleaned.to_csv(paths["cleaned"], index=False)
+    train.to_csv(paths["train"], index=False)
+    test.to_csv(paths["test"], index=False)
 
-
-def main() -> None:
-    args = parse_args()
-    cleaned, quality = prepare_data(args.input)
-    train, test = stratified_split(cleaned)
-
-    args.output_dir.mkdir(parents=True, exist_ok=True)
-    cleaned.to_csv(args.output_dir / "telco_customer_churn.csv", index=False)
-    train.to_csv(args.output_dir / "train.csv", index=False)
-    test.to_csv(args.output_dir / "test.csv", index=False)
-
+    quality = dict(quality)
     quality["split"] = {
         "strategy": "estratificada por Churn",
-        "test_size": TEST_SIZE,
-        "random_state": RANDOM_STATE,
+        "test_size": test_size,
+        "random_state": random_state,
         "train_rows": int(len(train)),
         "test_rows": int(len(test)),
         "train_target_distribution": {
@@ -249,14 +249,34 @@ def main() -> None:
             str(value): int(count) for value, count in test[TARGET].value_counts().items()
         },
     }
-    (args.output_dir / "quality_report.json").write_text(
+    paths["quality"].write_text(
         json.dumps(quality, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
+    return paths
 
-    print(f"Datos limpios: {args.output_dir / 'telco_customer_churn.csv'} ({len(cleaned):,} filas)")
-    print(f"Entrenamiento: {args.output_dir / 'train.csv'} ({len(train):,} filas)")
-    print(f"Prueba: {args.output_dir / 'test.csv'} ({len(test):,} filas)")
-    print(f"Informe de calidad: {args.output_dir / 'quality_report.json'}")
+
+def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", type=Path, default=DEFAULT_INPUT, help="Ruta al CSV original.")
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=DEFAULT_OUTPUT_DIR,
+        help="Carpeta donde se escribirán el conjunto limpio y las particiones.",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    args = parse_args(argv)
+    cleaned, quality = prepare_data(args.input)
+    train, test = stratified_split(cleaned)
+    paths = save_outputs(cleaned, train, test, quality, args.output_dir)
+
+    print(f"Datos limpios: {paths['cleaned']} ({len(cleaned):,} filas)")
+    print(f"Entrenamiento: {paths['train']} ({len(train):,} filas)")
+    print(f"Prueba: {paths['test']} ({len(test):,} filas)")
+    print(f"Informe de calidad: {paths['quality']}")
 
 
 if __name__ == "__main__":
