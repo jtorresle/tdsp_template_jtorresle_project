@@ -3,4 +3,5 @@
 env_vars*
 credentials*
 /data/raw/
+/data/processed/
 **/build/*

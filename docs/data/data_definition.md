@@ -2,24 +2,55 @@
 
 ## Origen de los datos
 
-- [ ] Especificar la fuente de los datos y la forma en que se obtuvieron. 
+El proyecto utiliza el conjunto [Telco Customer Churn publicado en Kaggle](https://www.kaggle.com/datasets/blastchar/telco-customer-churn), atribuido en la ficha de la fuente a IBM Sample Data Sets. Cada fila representa un cliente de una compañía de telecomunicaciones de muestra; la variable `Churn` marca a los clientes que dejaron el servicio en el último mes según la descripción del conjunto.
 
-## Especificación de los scripts para la carga de datos
+La descarga se realiza con `kagglehub` desde el notebook [`project_charter.ipynb`](../business_understanding/project_charter.ipynb). Puede requerir una cuenta Kaggle y aceptar las condiciones de uso del conjunto. Las credenciales se configuran localmente y no se almacenan en el repositorio.
 
-- [ ] Especificar los scripts utilizados para la carga de los datos. 
+## Scripts de carga, preparación y análisis
 
-## Referencias a rutas o bases de datos origen y destino
+| Etapa | Script o recurso | Ejecución | Resultado |
+| --- | --- | --- | --- |
+| Descarga | `docs/business_understanding/project_charter.ipynb` | Ejecutar las celdas de instalación/autenticación y descarga | CSV original en `data/raw/` |
+| Preprocesamiento | `scripts/preprocessing/main.py` | `python scripts/preprocessing/main.py` | CSV limpio, particiones y reporte de calidad en `data/processed/` |
+| Análisis exploratorio | `scripts/eda/main.py` | `python scripts/eda/main.py` | Reporte en `docs/data/data_summary.md`, gráficos en `docs/data/figures/` y métricas en `data/processed/` |
 
-- [ ] Especificar las rutas o bases de datos de origen y destino para los datos.
+Las dependencias de análisis (`pandas`, `matplotlib` y `numpy`) se declaran en `pyproject.toml`. Si se instala el proyecto en un entorno virtual, se pueden instalar con `python -m pip install -e .`.
 
-### Rutas de origen de datos
+## Rutas y estructura de los datos
 
-- [ ] Especificar la ubicación de los archivos de origen de los datos.
-- [ ] Especificar la estructura de los archivos de origen de los datos.
-- [ ] Describir los procedimientos de transformación y limpieza de los datos.
+### Datos de origen
 
-### Base de datos de destino
+- **Ruta local:** `data/raw/WA_Fn-UseC_-Telco-Customer-Churn.csv`.
+- **Formato:** CSV UTF-8 con encabezado; 7.043 filas y 21 columnas en la copia inspeccionada.
+- **Unidad de observación:** un cliente por fila.
+- **Identificador:** `customerID`; es único en la copia examinada y no se usa como predictor.
+- **Variable objetivo:** `Churn`, con categorías `Yes` y `No`.
+- **Descripción detallada de campos:** consultar [`data_dictionary.md`](data_dictionary.md).
 
-- [ ] Especificar la base de datos de destino para los datos.
-- [ ] Especificar la estructura de la base de datos de destino.
-- [ ] Describir los procedimientos de carga y transformación de los datos en la base de datos de destino.
+El directorio `data/raw/` está excluido de Git para no subir el archivo de datos. La versión fuente debe poder recuperarse desde Kaggle bajo sus condiciones de acceso.
+
+### Datos preparados
+
+El script `scripts/preprocessing/main.py` crea:
+
+- `data/processed/telco_customer_churn.csv`: tabla limpia completa para análisis exploratorio.
+- `data/processed/train.csv`: partición de entrenamiento estratificada (80 %).
+- `data/processed/test.csv`: partición de prueba estratificada (20 %).
+- `data/processed/quality_report.json`: checksum SHA-256 del CSV fuente, valores faltantes, distribución del target y detalle de la partición.
+
+El directorio `data/processed/` también se excluye de Git. Los scripts y los documentos que describen cómo recrear estos archivos sí se versionan en Git. El repositorio todavía no tiene configurado un remoto de almacenamiento DVC.
+
+## Procedimientos de transformación y limpieza
+
+El preprocesamiento valida que estén presentes las 21 columnas esperadas, conserva sus nombres originales y falla si encuentra columnas faltantes o adicionales, categorías desconocidas, valores numéricos inválidos o identificadores duplicados.
+
+1. Se recortan espacios al inicio y al final de los campos de texto.
+2. `SeniorCitizen` se convierte a entero binario (`0` o `1`); `tenure` a entero entre 0 y 72; `MonthlyCharges` y `TotalCharges` a números decimales.
+3. En el CSV original, `TotalCharges` contiene 11 celdas vacías. En la copia revisada, las 11 filas tienen `tenure = 0`. El script convierte esos valores vacíos a `0.0`, bajo la interpretación de que no hay cargos acumulados cuando la antigüedad es cero; cualquier vacío con `tenure` distinto de cero detiene el proceso para revisión.
+4. No se eliminan registros ni se imputan silenciosamente valores faltantes en otros campos. Si se encuentran, el proceso se detiene para que la regla se defina explícitamente.
+5. Se generan particiones de entrenamiento y prueba con proporción 80/20, estratificadas por `Churn` y con semilla fija `42`. La tabla completa se conserva para el análisis descriptivo.
+6. En esta etapa no se codifican variables categóricas ni se escalan predictores. Esas transformaciones se definirán como parte de la canalización de modelamiento y se ajustarán únicamente con entrenamiento para evitar fuga de información.
+
+## Almacenamiento de destino
+
+El destino es un conjunto de archivos CSV y JSON en el sistema de archivos del proyecto; no se utiliza una base de datos. El reporte de EDA y sus figuras se guardan en `docs/data/` para que puedan revisarse y versionarse junto con el código. Las rutas de datos generados están en `.gitignore` y se reproducen ejecutando los scripts en el orden indicado en la sección de carga.
