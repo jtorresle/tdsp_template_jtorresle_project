@@ -84,8 +84,12 @@ El conjunto es una muestra de corte transversal y no incluye una fecha explícit
 Desde la raíz del repositorio, ejecutar:
 
 ```bash
+python -m pip install -e ".[download]"
+python scripts/data_acquisition/main.py --login
 python scripts/preprocessing/main.py
 python scripts/eda/main.py
 ```
+
+`--login` solo es necesario si Kaggle requiere autenticación; puede omitirse cuando las credenciales ya están configuradas.
 
 Las figuras se escriben en `docs/data/figures/`; las tablas y métricas generadas se calculan a partir de `data/processed/telco_customer_churn.csv`.

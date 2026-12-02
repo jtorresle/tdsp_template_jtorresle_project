@@ -4,23 +4,24 @@
 
 El proyecto utiliza el conjunto [Telco Customer Churn publicado en Kaggle](https://www.kaggle.com/datasets/blastchar/telco-customer-churn), atribuido en la ficha de la fuente a IBM Sample Data Sets. Cada fila representa un cliente de una compañía de telecomunicaciones de muestra; la variable `Churn` marca a los clientes que dejaron el servicio en el último mes según la descripción del conjunto.
 
-La descarga se realiza con `kagglehub` desde el notebook [`project_charter.ipynb`](../business_understanding/project_charter.ipynb). Puede requerir una cuenta Kaggle y aceptar las condiciones de uso del conjunto. Las credenciales se configuran localmente y no se almacenan en el repositorio.
+La implementación de la descarga está en `scripts/data_acquisition/main.py` y usa KaggleHub para recuperar la versión 1 del conjunto. El notebook [`project_charter.ipynb`](../business_understanding/project_charter.ipynb) instala la dependencia, permite configurar la autenticación y llama a esa implementación; no mantiene una copia del código de descarga. La descarga puede requerir una cuenta Kaggle y aceptar las condiciones de uso. Las credenciales se configuran localmente y no se almacenan en el repositorio.
 
 ## Scripts de carga, preparación y análisis
 
 | Etapa | Script o recurso | Ejecución | Resultado |
 | --- | --- | --- | --- |
-| Descarga | `docs/business_understanding/project_charter.ipynb` | Ejecutar las celdas de instalación/autenticación y descarga | CSV original en `data/raw/` |
+| Descarga | `scripts/data_acquisition/main.py` | `python scripts/data_acquisition/main.py` (añadir `--login` si se requiere autenticar) | CSV original en `data/raw/` |
 | Preprocesamiento | `scripts/preprocessing/main.py` | `python scripts/preprocessing/main.py` | CSV limpio, particiones y reporte de calidad en `data/processed/` |
 | Análisis exploratorio | `scripts/eda/main.py` | `python scripts/eda/main.py` | Reporte en `docs/data/data_summary.md`, gráficos en `docs/data/figures/` y métricas en `data/processed/` |
 
-Las dependencias de análisis (`pandas`, `matplotlib` y `numpy`) se declaran en `pyproject.toml`. Si se instala el proyecto en un entorno virtual, se pueden instalar con `python -m pip install -e .`.
+Las dependencias de análisis (`pandas`, `matplotlib` y `numpy`) se declaran en `pyproject.toml`. KaggleHub se incluye en la opción `download`; se puede instalar con `python -m pip install -e ".[download]"`. El notebook instala KaggleHub e ipywidgets en el kernel activo.
 
 ## Rutas y estructura de los datos
 
 ### Datos de origen
 
 - **Ruta local:** `data/raw/WA_Fn-UseC_-Telco-Customer-Churn.csv`.
+- **Versión de Kaggle:** 1, fijada en el script de adquisición para que las ejecuciones no dependan de la última versión publicada.
 - **Formato:** CSV UTF-8 con encabezado; 7.043 filas y 21 columnas en la copia inspeccionada.
 - **Unidad de observación:** un cliente por fila.
 - **Identificador:** `customerID`; es único en la copia examinada y no se usa como predictor.
