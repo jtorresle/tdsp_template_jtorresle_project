@@ -8,3 +8,19 @@ Esta plantilla proporciona las siguientes carpetas y archivos:
 * `docs`: en esta carpeta se encuentran las plantillas de los documentos definidos en la metodología.
 * `scripts`: esta carpeta debe contener los scripts/notebooks que se ejecutarán.
 * `pyproject.toml`: archivo de definición del proyecto en Python.
+
+## Modelamiento
+
+Instala las dependencias del proyecto con `python -m pip install -e .`. Luego de descargar
+y preparar los datos, ejecuta el entrenamiento y la evaluación final:
+
+```bash
+python scripts/preprocessing/main.py
+python scripts/training/main.py
+python scripts/evaluation/main.py
+```
+
+La comparación de modelos se documenta en `docs/modeling/baseline_models.md`; el resultado
+de la partición de prueba, en `docs/modeling/model_report.md`. También está disponible el
+notebook seccionado `scripts/training/modeling.ipynb`. Los artefactos y métricas generados
+se guardan en `data/processed/modeling/`, carpeta excluida de Git.
