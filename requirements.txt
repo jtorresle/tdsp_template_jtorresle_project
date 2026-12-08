@@ -1,0 +1,11 @@
+# Dependencias de procesamiento, análisis y modelamiento
+numpy
+pandas
+matplotlib
+scikit-learn>=1.2
+joblib
+
+# Descarga de datos desde Kaggle y ejecución de notebooks
+kagglehub
+ipykernel
+ipywidgets
