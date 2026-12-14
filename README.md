@@ -24,3 +24,16 @@ La comparación de modelos se documenta en `docs/modeling/baseline_models.md`; e
 de la partición de prueba, en `docs/modeling/model_report.md`. También está disponible el
 notebook seccionado `scripts/training/modeling.ipynb`. Los artefactos y métricas generados
 se guardan en `data/processed/modeling/`, carpeta excluida de Git.
+
+## Demo del modelo
+
+Instala las dependencias de despliegue y ejecuta la interfaz local:
+
+```bash
+python -m pip install -r scripts/deployment/requirements.txt
+python scripts/training/main.py
+streamlit run scripts/deployment/app.py
+```
+
+La aplicación y las instrucciones para prepararla en Streamlit Community Cloud están en
+`scripts/deployment/` y `docs/deployment/`.

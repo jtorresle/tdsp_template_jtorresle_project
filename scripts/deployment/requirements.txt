@@ -1,0 +1,6 @@
+# Keep these versions aligned with the serialized model bundle.
+numpy==2.3.0
+pandas==2.3.0
+scikit-learn==1.8.0
+joblib==1.5.3
+streamlit>=1.41,<2
