@@ -1,76 +1,66 @@
 # Despliegue del modelo ChurnTelco
 
-## Estado de despliegue
+## Estado
 
-Se implementó una app Streamlit para ejecutar localmente el pipeline final. La publicación en Streamlit Community Cloud está pendiente de configurar el acceso al artefacto DVC y de crear la app desde una cuenta conectada a GitHub. No hay todavía una URL alojada; los pasos que faltan están en [`infrastructure.md`](infrastructure.md).
+El código y el artefacto están versionados en GitHub. La app está lista para publicarse en Streamlit Community Cloud; todavía no se ha creado la app en una cuenta Streamlit, por lo que aún no hay URL pública. La documentación de infraestructura está en [`infrastructure.md`](infrastructure.md).
 
 ## Infraestructura
 
-- **Nombre del modelo:** ChurnTelco Random Forest.
-- **Plataforma objetivo:** Streamlit Community Cloud para una demo educativa.
-- **Runtime:** Python 3.13 con las dependencias fijadas en `scripts/deployment/requirements.txt`.
-- **Artefacto:** `data/processed/modeling/final_model.joblib`, generado por `scripts/training/main.py`. La ruta se puede cambiar con `CHURNTELCO_MODEL_PATH`.
-- **Fuente del artefacto alojado:** remoto DVC por definir. El archivo está en una carpeta ignorada por Git, por lo que la app alojada no lo encuentra hasta configurar el remoto y la descarga.
-- **Requisitos de seguridad:** no introducir datos personales ni de clientes reales; no guardar entradas; no publicar credenciales; restringir espectadores desde Streamlit si se requiere.
-- **Diagrama y detalles de costos:** consultar [`infrastructure.md`](infrastructure.md).
+- **Modelo:** ChurnTelco Random Forest.
+- **Plataforma:** Streamlit Community Cloud, para una demo educativa.
+- **Código de la app:** `scripts/deployment/app.py`.
+- **Artefacto versionado:** `models/final_model.joblib` (16.8 MB).
+- **Runtime:** Python 3.13.
+- **Dependencias:** `scripts/deployment/requirements.txt` fija NumPy 2.3.0, pandas 2.3.0, scikit-learn 1.8.0 y joblib 1.5.3; también instala Streamlit.
+- **Autenticación de usuarios:** la app no autentica ni persiste los datos ingresados. Usa solo registros ficticios. Si se requiere acceso limitado, configura una lista de espectadores en Streamlit.
 
 ## Código de despliegue
 
-- **Aplicación principal:** [`scripts/deployment/app.py`](../../scripts/deployment/app.py).
+- **Archivo principal:** [`scripts/deployment/app.py`](../../scripts/deployment/app.py).
 - **Lógica de inferencia:** [`src/nombre_paquete/deployment/inference.py`](../../src/nombre_paquete/deployment/inference.py).
-- **Columnas de entrada:** las 19 variables de `MODEL_FEATURES`; `customerID` queda excluida.
-- **Respuesta:** puntaje del modelo entre 0 y 1, clasificación `Churn=Yes/No` y umbral de decisión del modelo. El puntaje no está calibrado.
-- **Variables de entorno:** `CHURNTELCO_MODEL_PATH` es opcional; si no se define, la app usa `data/processed/modeling/final_model.joblib` relativo a la raíz del repositorio.
-- **Persistencia de entradas:** la app no exporta ni escribe las entradas del formulario.
+- **Ruta del modelo por defecto:** `models/final_model.joblib`.
+- **Variable opcional:** `CHURNTELCO_MODEL_PATH` permite indicar otra ruta. Para la app publicada se deja sin definir y se usa el archivo incluido en el repositorio.
+- **Entrada:** las 19 variables de `MODEL_FEATURES`; `customerID` se excluye.
+- **Salida:** puntaje del modelo entre 0 y 1 y etiqueta `Churn=Yes/No` según el umbral guardado. El puntaje no está calibrado.
+- **Persistencia:** las entradas del formulario no se exportan ni se guardan en archivos.
 
-## Instalación local
+## Instalación y ejecución local
 
-Desde la raíz del repositorio, en un entorno compatible con Python 3.13:
+Desde la raíz del repositorio y con Python 3.13:
 
 ```bash
 python -m pip install -r scripts/deployment/requirements.txt
-python scripts/training/main.py
 streamlit run scripts/deployment/app.py
 ```
 
-El entrenamiento genera el artefacto local que carga la aplicación. Para usar otro archivo:
+La aplicación carga el modelo versionado en `models/final_model.joblib`. Si se entrena una versión nueva, primero revisa los reportes y luego reemplaza el archivo versionado con el resultado de `scripts/training/main.py`.
 
-```powershell
-$env:CHURNTELCO_MODEL_PATH = "C:\ruta\al\final_model.joblib"
-streamlit run scripts/deployment/app.py
-```
+## Publicación paso a paso en Streamlit Community Cloud
 
-En macOS o Linux:
+1. Abre [share.streamlit.io](https://share.streamlit.io/) e inicia sesión con GitHub.
+2. Autoriza a Streamlit Community Cloud a leer el repositorio `jtorresle/tdsp_template_jtorresle_project`.
+3. Selecciona **Create app** y luego **Yup, I have an app**.
+4. Configura estos valores:
+   - **Repository:** `jtorresle/tdsp_template_jtorresle_project`
+   - **Branch:** `master`
+   - **Main file path:** `scripts/deployment/app.py`
+5. Abre **Advanced settings** y selecciona Python **3.13**. No agregues secretos ni variables de entorno para esta configuración por defecto.
+6. Selecciona **Deploy** y espera a que finalicen la instalación y el inicio de la aplicación.
+7. Abre la URL que asigne Streamlit, prueba el formulario con un registro ficticio y revisa los logs de la app si aparece algún error.
+8. Comparte esa URL para la entrega. La aplicación queda pública salvo que limites quién puede verla desde la configuración de Streamlit.
 
-```bash
-export CHURNTELCO_MODEL_PATH="/ruta/al/final_model.joblib"
-streamlit run scripts/deployment/app.py
-```
+Community Cloud permite desplegar seleccionando repositorio, rama y archivo de entrada; su guía también describe la selección de Python y configuración avanzada. Consulta la [guía oficial de publicación](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy). Las dependencias se leen desde el archivo `requirements.txt` ubicado junto a la app ([guía de dependencias](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies)).
 
-## Configuración de Streamlit Community Cloud
+## Uso
 
-Una vez configurado el remoto DVC y disponible el artefacto para el entorno alojado:
-
-1. Inicia sesión en Streamlit Community Cloud con GitHub y autoriza el acceso al repositorio.
-2. Crea una app con repositorio `jtorresle/tdsp_template_jtorresle_project`, rama `master` y archivo `scripts/deployment/app.py`.
-3. En opciones avanzadas, selecciona Python 3.13. Community Cloud instala las dependencias desde `scripts/deployment/requirements.txt`, que está junto al archivo de entrada.
-4. Configura el acceso de solo lectura al remoto DVC en los secretos de Streamlit. No guardes tokens en Git.
-5. Asegúrate de que el modelo esté disponible en la ruta definida por `CHURNTELCO_MODEL_PATH` antes de que la app intente cargarlo. La integración de recuperación DVC al iniciar queda pendiente hasta conocer el proveedor y su autenticación.
-6. Espera a que termine la construcción; abre la URL asignada y prueba el formulario con datos ficticios.
-
-Streamlit Community Cloud permite escoger el repositorio, la rama y el archivo de entrada, y configurar Python y secretos durante el despliegue. Consulta la [guía oficial de publicación](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy).
-
-## Instrucciones de uso
-
-1. Completa las opciones de perfil, cuenta y servicios usando un ejemplo ficticio.
-2. Indica antigüedad, cargo mensual y cargos acumulados. La fuente no define explícitamente la moneda.
-3. Selecciona **Evaluar registro**.
-4. Interpreta el puntaje solo como una salida del modelo. La etiqueta indica si ese puntaje supera el umbral guardado; no representa una probabilidad calibrada ni una recomendación de contacto.
+1. Ingresa valores ficticios de perfil, cuenta, servicios y cargos.
+2. Selecciona **Evaluar registro**.
+3. Revisa el puntaje y la clase estimada. El resultado es una salida académica: no es una probabilidad calibrada, una explicación causal ni una recomendación de contacto.
 
 ## Mantenimiento
 
-- Para reemplazar el modelo, ejecuta de nuevo entrenamiento y evaluación; revisa el reporte antes de publicar la nueva versión.
-- Versiona el nuevo bundle con DVC y actualiza el acceso de lectura desde la app.
-- Mantén las versiones indicadas en `scripts/deployment/requirements.txt` alineadas con las usadas para serializar el modelo.
-- Revisa los registros de construcción y ejecución en Streamlit después de cada actualización. No registres datos personales en mensajes de error.
-- Si cambian las categorías o columnas, actualiza `features/engineering.py`, el formulario, el artefacto y esta documentación en conjunto.
+- Para publicar un modelo nuevo, ejecuta entrenamiento y evaluación, revisa los resultados y actualiza `models/final_model.joblib`.
+- Mantén Python y las bibliotecas serializadas alineadas con `scripts/deployment/requirements.txt`.
+- Tras cada cambio, abre la URL publicada y verifica inferencia con entradas ficticias.
+- Si cambian columnas o categorías, actualiza `features/engineering.py`, el formulario y esta documentación junto con el artefacto.
+- No reemplaces el bundle por un archivo `joblib` de una fuente no confiable.

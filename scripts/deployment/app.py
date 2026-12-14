@@ -19,7 +19,7 @@ from nombre_paquete.deployment.inference import load_model_bundle, score_custome
 from nombre_paquete.features.engineering import MODEL_FEATURES  # noqa: E402
 
 
-DEFAULT_MODEL_PATH = ROOT / "data" / "processed" / "modeling" / "final_model.joblib"
+DEFAULT_MODEL_PATH = ROOT / "models" / "final_model.joblib"
 MODEL_PATH = Path(os.environ.get("CHURNTELCO_MODEL_PATH", DEFAULT_MODEL_PATH))
 
 st.set_page_config(page_title="ChurnTelco · demo", page_icon="📡", layout="wide")
@@ -44,8 +44,8 @@ try:
 except FileNotFoundError:
     st.error(
         f"No se encontró el modelo en `{MODEL_PATH}`. "
-        "Para una ejecución local, primero genera el artefacto con `python scripts/training/main.py`. "
-        "En un despliegue alojado, configura una fuente accesible para este artefacto."
+        "El repositorio debe incluir `models/final_model.joblib`; para regenerarlo, ejecuta "
+        "`python scripts/training/main.py` y copia el artefacto generado a `models/final_model.joblib`."
     )
     st.stop()
 except Exception as error:

@@ -2,55 +2,52 @@
 
 ## Estado
 
-La interfaz de demostración está implementada para ejecución local. El despliegue público en Streamlit Community Cloud aún no está creado: el artefacto del modelo vive en `data/processed/`, carpeta excluida de Git, y el proyecto todavía no tiene un remoto DVC. La URL pública y la configuración de almacenamiento se completarán cuando se defina ese acceso.
+El código de la app y el modelo están en GitHub. Solo falta crear y activar la app desde la cuenta de Streamlit Community Cloud; la URL pública se asigna al completar ese paso.
 
 ## Componentes
 
-| Componente | Selección | Configuración / estado |
+| Componente | Selección | Configuración |
 | --- | --- | --- |
-| Aplicación | Streamlit | `scripts/deployment/app.py`; formulario de un registro y respuesta de clasificación. |
-| Plataforma | Streamlit Community Cloud | Hospedaje de la app conectada al repositorio GitHub. Plataforma gratuita según la documentación vigente; sin garantía de servicio de producción. |
+| Aplicación | Streamlit | `scripts/deployment/app.py`; formulario para un registro y respuesta de clasificación. |
+| Plataforma | Streamlit Community Cloud | Hospeda la app conectada al repositorio GitHub. La plataforma Community Cloud se ofrece sin costo para apps comunitarias y educativas. |
 | Código fuente | GitHub | `jtorresle/tdsp_template_jtorresle_project`, rama `master`. |
-| Modelo | Random Forest del reporte final | Bundle `final_model.joblib`, 16.8 MB; actualmente se genera en `data/processed/modeling/` y no se versiona en Git. |
-| Almacenamiento del modelo | Remoto DVC por definir | No hay `.dvc/config` ni remoto configurado. Se necesita seleccionar proveedor y crear la ruta remota antes de que la app alojada pueda recuperar el modelo. |
-| Runtime | Python 3.13 | Seleccionarlo en la configuración avanzada del despliegue para coincidir con el entorno que generó el artefacto. |
-| Dependencias de inferencia | Ver `scripts/deployment/requirements.txt` | NumPy 2.3.0, pandas 2.3.0, scikit-learn 1.8.0, joblib 1.5.3 y Streamlit 1.41 o posterior (menor que 2). |
-| Cómputo | CPU, sin GPU | Adecuado para una demo interactiva de predicción por registro. No hay carga por lotes ni servicio de API. |
+| Artefacto | Random Forest entrenado | `models/final_model.joblib`, aprox. 16.8 MB, versionado junto al código. |
+| Runtime | Python 3.13 | Seleccionar esta versión en las opciones avanzadas para mantener compatibilidad con el artefacto. |
+| Dependencias | `scripts/deployment/requirements.txt` | NumPy 2.3.0, pandas 2.3.0, scikit-learn 1.8.0, joblib 1.5.3 y Streamlit. |
+| Cómputo | CPU, sin GPU | La app puntúa un registro por envío; no incluye API ni procesamiento por lotes. |
 
-Streamlit Community Cloud construye la aplicación desde un repositorio, rama y archivo de entrada, y toma las dependencias de un `requirements.txt` junto a la app o en la raíz. La plataforma permite seleccionar una versión de Python compatible. [Guía oficial de despliegue](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) y [guía de dependencias](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies).
+Streamlit Community Cloud toma el código de un repositorio, rama y archivo de entrada; instala las dependencias declaradas en un `requirements.txt` junto a la app. La versión de Python se escoge desde las opciones avanzadas. Ver las guías oficiales de [despliegue](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) y [dependencias](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies).
 
 ## Arquitectura
 
 ```mermaid
 flowchart LR
-    U[Usuario con datos ficticios] -->|HTTPS| C[Streamlit Community Cloud]
-    G[GitHub: código y dependencias] -->|build desde master| C
-    D[DVC remote: artefacto del modelo<br/>pendiente de configurar] -.->|recuperar al iniciar| C
+    U[Usuario ingresa datos ficticios] -->|HTTPS| C[Streamlit Community Cloud]
+    G[GitHub: código, dependencias y modelo] -->|build desde master| C
     C --> A[app.py valida el formulario]
-    A --> P[Pipeline scikit-learn<br/>final_model.joblib]
+    A --> P[Pipeline scikit-learn<br/>models/final_model.joblib]
     P --> R[Puntaje y etiqueta según umbral]
     R --> U
 ```
 
-La aplicación no escribe las entradas del formulario en archivos ni las conserva entre sesiones. El modelo devuelve un puntaje sin calibrar y una etiqueta basada en el umbral guardado durante el entrenamiento. El diagrama muestra la recuperación DVC como una dependencia pendiente, no como una integración ya configurada.
+El modelo no necesita una descarga desde DVC al iniciar: el archivo está versionado con la app. La app no guarda las entradas del formulario ni las conserva en un almacenamiento persistente.
 
 ## Seguridad y privacidad
 
-- La app es una demostración académica; no se deben ingresar datos personales o registros reales de clientes.
-- No implementa autenticación propia. El enlace de Community Cloud puede ser público; restringe los espectadores desde la plataforma si la presentación requiere acceso limitado.
-- No hay secretos de aplicación mientras el artefacto sea local. Las credenciales del remoto DVC, cuando se elija, deben almacenarse en la configuración de secretos del despliegue o en el almacén seguro del proveedor, nunca en Git ni en este documento.
-- El repositorio no contiene el archivo de datos ni el artefacto del modelo. El acceso remoto al artefacto debe tener permisos de solo lectura para la app.
-- La dependencia `joblib` carga un artefacto serializado propio del proyecto. No se debe reemplazar por archivos de terceros no confiables.
+- Usar solo datos ficticios; el modelo fue desarrollado con un conjunto de muestra y no debe decidir acciones sobre clientes reales.
+- La app no agrega autenticación propia. El enlace es público a menos que se restrinja desde la configuración de espectadores de Streamlit.
+- No requiere tokens ni secretos para cargar el código y el artefacto del repositorio.
+- El archivo de datos original y los splits de entrenamiento/prueba siguen excluidos de Git; solo se publica el modelo entrenado.
+- `joblib` carga un objeto serializado ejecutable: conserva el artefacto generado por este repositorio y evita sustituirlo por archivos de fuentes no confiables.
 
-## Costos y mantenimiento
+## Costos
 
-Streamlit Community Cloud se ofrece sin costo para apps comunitarias y educativas, según su [documentación oficial](https://docs.streamlit.io/deploy/streamlit-community-cloud). El costo de almacenamiento y transferencia del remoto DVC depende del proveedor que se elija; DVC no impone ni recomienda un proveedor específico ([documentación de almacenamiento remoto](https://doc.dvc.org/user-guide/data-management/remote-storage)). Por eso no se estima ese costo hasta configurar el remoto.
+Streamlit Community Cloud se ofrece sin costo para apps comunitarias y educativas, según la [documentación oficial](https://docs.streamlit.io/deploy/streamlit-community-cloud). El modelo se almacena en GitHub y no requiere un servicio de almacenamiento adicional. La capacidad y disponibilidad son las ofrecidas por la plataforma comunitaria; no se establece un SLA de producción.
 
-Para actualizar el modelo, se debe ejecutar el entrenamiento y la evaluación, revisar `docs/modeling/model_report.md`, publicar la nueva versión del artefacto en DVC y actualizar el código/configuración de despliegue. Mantén sincronizadas las versiones de Python y scikit-learn con `scripts/deployment/requirements.txt`; después de cada actualización, verifica carga e inferencia antes de compartir la app.
+## Mantenimiento
 
-## Pendientes para publicar
+Para actualizar el servicio, entrena y evalúa el nuevo candidato, revisa `docs/modeling/model_report.md`, copia el bundle aprobado a `models/final_model.joblib`, actualiza las versiones de `scripts/deployment/requirements.txt` si el entorno de entrenamiento cambió y publica los cambios en GitHub. Community Cloud reconstruye la app al actualizar la rama conectada.
 
-1. Elegir y configurar un proveedor para el remoto DVC, con acceso de lectura desde Streamlit Community Cloud.
-2. Versionar el modelo final con DVC y subirlo al remoto.
-3. Habilitar la recuperación del artefacto desde la app alojada y definir las credenciales necesarias en los secretos de Community Cloud.
-4. Crear la app desde la cuenta Streamlit conectada al repositorio GitHub y validar su URL pública o restringida.
+## Pendiente
+
+La app todavía no tiene URL pública. Se debe completar la conexión con la cuenta Streamlit Community Cloud del propietario y ejecutar los pasos documentados en [`deploymentdoc.md`](deploymentdoc.md).

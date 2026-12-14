@@ -37,3 +37,8 @@ streamlit run scripts/deployment/app.py
 
 La aplicación y las instrucciones para prepararla en Streamlit Community Cloud están en
 `scripts/deployment/` y `docs/deployment/`.
+
+El modelo de `models/final_model.joblib` se versiona en Git para que la app alojada lo cargue
+sin configurar un remoto DVC. Para publicarla, conecta el repositorio a Streamlit Community
+Cloud y selecciona `master` y `scripts/deployment/app.py`; la guía detallada está en
+`docs/deployment/deploymentdoc.md`.
