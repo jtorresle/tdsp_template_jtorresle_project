@@ -41,3 +41,15 @@ La aplicación y las instrucciones para prepararla en Streamlit Community Cloud 
 El modelo de `models/final_model.joblib` se versiona en Git para que la app alojada lo cargue
 sin configurar un remoto DVC. La demo está publicada en [Streamlit Community Cloud](https://tdsptemplatejtorresleproject-xmwh9e9w4mhzebcxg6ufmi.streamlit.app/); la guía de despliegue está en
 `docs/deployment/deploymentdoc.md`.
+
+## Aceptación
+
+Con las dependencias instaladas y los datos preparados, reproduce la evaluación del modelo:
+
+```bash
+python scripts/evaluation/main.py
+```
+
+El [informe de aceptación](docs/acceptance/exit_report.md) resume las fases, los resultados y
+sus limitaciones. La [presentación en video](docs/acceptance/project_presentation.mp4) y su
+[guion con transcripción](docs/acceptance/video_narration.md) están en `docs/acceptance/`.
