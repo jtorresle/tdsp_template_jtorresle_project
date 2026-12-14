@@ -2,12 +2,13 @@
 
 ## Estado
 
-El código y el artefacto están versionados en GitHub. La app está lista para publicarse en Streamlit Community Cloud; todavía no se ha creado la app en una cuenta Streamlit, por lo que aún no hay URL pública. La documentación de infraestructura está en [`infrastructure.md`](infrastructure.md).
+El código y el artefacto están versionados en GitHub. La app fue publicada en Streamlit Community Cloud: [abrir ChurnTelco](https://tdsptemplatejtorresleproject-xmwh9e9w4mhzebcxg6ufmi.streamlit.app/). La documentación de infraestructura está en [`infrastructure.md`](infrastructure.md).
 
 ## Infraestructura
 
 - **Modelo:** ChurnTelco Random Forest.
 - **Plataforma:** Streamlit Community Cloud, para una demo educativa.
+- **URL pública:** [https://tdsptemplatejtorresleproject-xmwh9e9w4mhzebcxg6ufmi.streamlit.app/](https://tdsptemplatejtorresleproject-xmwh9e9w4mhzebcxg6ufmi.streamlit.app/).
 - **Código de la app:** `scripts/deployment/app.py`.
 - **Artefacto versionado:** `models/final_model.joblib` (16.8 MB).
 - **Runtime:** Python 3.13.
@@ -35,7 +36,7 @@ streamlit run scripts/deployment/app.py
 
 La aplicación carga el modelo versionado en `models/final_model.joblib`. Si se entrena una versión nueva, primero revisa los reportes y luego reemplaza el archivo versionado con el resultado de `scripts/training/main.py`.
 
-## Publicación paso a paso en Streamlit Community Cloud
+## Pasos usados para publicar en Streamlit Community Cloud
 
 1. Abre [share.streamlit.io](https://share.streamlit.io/) e inicia sesión con GitHub.
 2. Autoriza a Streamlit Community Cloud a leer el repositorio `jtorresle/tdsp_template_jtorresle_project`.
@@ -46,8 +47,8 @@ La aplicación carga el modelo versionado en `models/final_model.joblib`. Si se 
    - **Main file path:** `scripts/deployment/app.py`
 5. Abre **Advanced settings** y selecciona Python **3.13**. No agregues secretos ni variables de entorno para esta configuración por defecto.
 6. Selecciona **Deploy** y espera a que finalicen la instalación y el inicio de la aplicación.
-7. Abre la URL que asigne Streamlit, prueba el formulario con un registro ficticio y revisa los logs de la app si aparece algún error.
-8. Comparte esa URL para la entrega. La aplicación queda pública salvo que limites quién puede verla desde la configuración de Streamlit.
+7. Abre la URL asignada, prueba el formulario con un registro ficticio y revisa los logs de la app si aparece algún error.
+8. Comparte la URL pública indicada en el estado de despliegue. La aplicación queda pública salvo que limites quién puede verla desde la configuración de Streamlit.
 
 Community Cloud permite desplegar seleccionando repositorio, rama y archivo de entrada; su guía también describe la selección de Python y configuración avanzada. Consulta la [guía oficial de publicación](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy). Las dependencias se leen desde el archivo `requirements.txt` ubicado junto a la app ([guía de dependencias](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies)).
 

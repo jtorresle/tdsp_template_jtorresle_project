@@ -2,7 +2,7 @@
 
 ## Estado
 
-El código de la app y el modelo están en GitHub. Solo falta crear y activar la app desde la cuenta de Streamlit Community Cloud; la URL pública se asigna al completar ese paso.
+El código y el modelo están en GitHub, y la app ya fue publicada en Streamlit Community Cloud. URL pública: [tdsptemplatejtorresleproject-xmwh9e9w4mhzebcxg6ufmi.streamlit.app](https://tdsptemplatejtorresleproject-xmwh9e9w4mhzebcxg6ufmi.streamlit.app/).
 
 ## Componentes
 
@@ -10,6 +10,7 @@ El código de la app y el modelo están en GitHub. Solo falta crear y activar la
 | --- | --- | --- |
 | Aplicación | Streamlit | `scripts/deployment/app.py`; formulario para un registro y respuesta de clasificación. |
 | Plataforma | Streamlit Community Cloud | Hospeda la app conectada al repositorio GitHub. La plataforma Community Cloud se ofrece sin costo para apps comunitarias y educativas. |
+| URL pública | Streamlit Community Cloud | `https://tdsptemplatejtorresleproject-xmwh9e9w4mhzebcxg6ufmi.streamlit.app/` |
 | Código fuente | GitHub | `jtorresle/tdsp_template_jtorresle_project`, rama `master`. |
 | Artefacto | Random Forest entrenado | `models/final_model.joblib`, aprox. 16.8 MB, versionado junto al código. |
 | Runtime | Python 3.13 | Seleccionar esta versión en las opciones avanzadas para mantener compatibilidad con el artefacto. |
@@ -48,6 +49,6 @@ Streamlit Community Cloud se ofrece sin costo para apps comunitarias y educativa
 
 Para actualizar el servicio, entrena y evalúa el nuevo candidato, revisa `docs/modeling/model_report.md`, copia el bundle aprobado a `models/final_model.joblib`, actualiza las versiones de `scripts/deployment/requirements.txt` si el entorno de entrenamiento cambió y publica los cambios en GitHub. Community Cloud reconstruye la app al actualizar la rama conectada.
 
-## Pendiente
+## Publicación y cambios posteriores
 
-La app todavía no tiene URL pública. Se debe completar la conexión con la cuenta Streamlit Community Cloud del propietario y ejecutar los pasos documentados en [`deploymentdoc.md`](deploymentdoc.md).
+La app se publica desde la cuenta Streamlit Community Cloud conectada al repositorio GitHub. Para reproducir la configuración o cambiar el despliegue, sigue los pasos en [`deploymentdoc.md`](deploymentdoc.md). Al actualizar `master`, Community Cloud vuelve a construir la app.
